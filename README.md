@@ -35,6 +35,3 @@ PipeFlow 用三个协作的 LLM Agent 把这件事自动化了。管道失败 �
 - **CI/CD**：GitHub Actions
 - **仪表盘**：GitHub Pages 静态页面
 
-## 许可证
-
-MIT
