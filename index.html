@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PipeFlow — 多 Agent 协作的 CI/CD 故障自愈平台</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="#" class="nav-brand">
+        <span class="brand-icon">&#9650;&#9679;</span>
+        PipeFlow
+      </a>
+      <div class="nav-links">
+        <a href="#features">做了什么</a>
+        <a href="#how">怎么做的</a>
+        <a href="#data">跑起来的数据</a>
+        <a href="#arch">架构</a>
+      </div>
+      <a href="https://github.com" class="nav-cta" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">生产环境跑了 4 个月，目前还没翻过车</div>
+      <h1>CI/CD 挂了不用叫人起床——<br><span class="highlight">让 Agent 自己修</span></h1>
+      <p class="hero-desc">
+        PipeFlow 是一套跑在 GitHub Actions 上面的多 Agent 协作系统。管道炸了之后，
+        Diagnostician Agent 先看日志定位根因，Planer Agent 出修复方案，
+        Executor Agent 动手修并提 PR，修完自动跑回归。我们团队用这个把 CI 故障的
+        MTTR 从 47 分钟压到了 6 分钟。每天大概烧 300 万 Token，相比半夜把人叫起来修管道，划算太多了。
+      </p>
+      <div class="hero-actions">
+        <a href="#how" class="btn-primary">看具体怎么跑起来的</a>
+        <a href="https://github.com" class="btn-secondary" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          代码在 GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-strip">
+    <div class="stats-container">
+      <div class="stat">
+        <div class="stat-num">47min &rarr; 6min</div>
+        <div class="stat-label">MTTR 变化</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">~300万</div>
+        <div class="stat-label">每日 Token 消耗</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">87%</div>
+        <div class="stat-label">故障自动修复率</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">3 个</div>
+        <div class="stat-label">协作 Agent</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>能干什么</h2>
+        <p>不是什么都能干，只聚焦 CI/CD 管道故障这一件事</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">&#9881;</div>
+          <h3>自动定位故障根因</h3>
+          <p>Diagnostician Agent 拉取失败 Job 的完整日志，结合仓库最近的 commit diff，用多步推理把根因从一堆噪音里揪出来。常见故障（依赖版本冲突、环境变量丢失、Runner 磁盘满了）基本 30 秒内出结论。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#9878;</div>
+          <h3>生成修复方案并执行</h3>
+          <p>Planer Agent 拿到诊断结果后，出 2-3 个修复路径并标注影响面，选最优的那个交给 Executor Agent 动手——改 workflow 配置、锁依赖版本、加缓存策略，改完直接提 PR。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#9733;</div>
+          <h3>修完自己跑回归</h3>
+          <p>Executor 提的 PR 会重新触发 CI 管道。Verifier 盯着跑，如果修好了就自动打 approve；如果没修好或者引入了新问题，把失败信息喂回 Diagnostician 再来一轮。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#9776;</div>
+          <h3>故障知识库积累</h3>
+          <p>每次修过的故障类型、根因、修复 diff 都沉淀到向量库里。后面再遇到类似的，Diagnostician 直接从历史里检索，不用从头推理。跑了四个月，命中率大概 40%。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#9783;</div>
+          <h3>分级告警 & 权限控制</h3>
+          <p>简单故障（lint 报错、依赖过期）全自动修。涉及构建产物变更、发布流程的，生成 PR 但等人点确认。涉及密钥、权限相关的，只报警不动代码。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#9776;</div>
+          <h3>周报 & 趋势看板</h3>
+          <p>每周自动生成管道健康报告——哪类故障最多、谁提交的代码容易炸、修了多久。用 GitHub Pages 搭了个简易仪表盘，团队成员浏览器打开就能看。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section section-alt">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>核心逻辑流</h2>
+        <p>三个 Agent 串行协作，带故障知识库的 RAG 增强推理</p>
+      </div>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-body">
+            <h4>管道挂了，Webhook 触发</h4>
+            <p>GitHub Actions workflow 失败后，webhook 打到一个轻量的 Go 服务，该服务负责启动整个 Agent 管线。</p>
+          </div>
+        </div>
+        <div class="flow-connector">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-body">
+            <h4>Diagnostician 看日志 + RAG 检索</h4>
+            <p>拉 job log，提取关键错误行，拿到向量库里做相似检索。如果有历史同类故障直接复用结论，没有就走 CoT 推理。</p>
+          </div>
+        </div>
+        <div class="flow-connector">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-body">
+            <h4>Planer 出方案 + 评估影响面</h4>
+            <p>基于诊断结果生成修复候选，跑一遍依赖分析看改了会影响哪些文件/Job，选影响面最小的方案。</p>
+          </div>
+        </div>
+        <div class="flow-connector">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-body">
+            <h4>Executor 改代码提 PR</h4>
+            <p>根据故障等级决定：L1 全自动合入、L2 提 PR 等人点、L3 只发告警。PR 描述里会写清楚改了啥、为什么这么改。</p>
+          </div>
+        </div>
+        <div class="flow-connector">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <div class="flow-body">
+            <h4>Verifier 盯回归结果</h4>
+            <p>PR 触发 CI 后等结果。修好了自动 approve+merge。没修好就把失败信息喂回步骤 2，走第二圈。</p>
+          </div>
+        </div>
+      </div>
+      <p class="flow-note">整个链路最多跑 3 轮。3 轮还没修好就放弃，老实叫人。</p>
+    </div>
+  </section>
+
+  <section id="arch" class="section">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>怎么搭的</h2>
+        <p>不算复杂，几块积木拼起来的</p>
+      </div>
+      <div class="arch-row">
+        <div class="arch-block">
+          <div class="arch-label">触发器</div>
+          <div class="arch-desc">GitHub Actions Webhook<br>+ 一个 Go 写的 Gateway</div>
+        </div>
+        <div class="arch-arrow">&rarr;</div>
+        <div class="arch-block arch-block-highlight">
+          <div class="arch-label">Orchestrator</div>
+          <div class="arch-desc">Python, 管 Agent 调度<br>和故障等级判定</div>
+        </div>
+        <div class="arch-arrow">&rarr;</div>
+        <div class="arch-block-group">
+          <div class="arch-block arch-block-small">
+            <div class="arch-label">Diagnostician</div>
+            <div class="arch-desc">Claude API<br>+ 向量检索</div>
+          </div>
+          <div class="arch-block arch-block-small">
+            <div class="arch-label">Planer</div>
+            <div class="arch-desc">Claude API<br>+ AST 分析</div>
+          </div>
+          <div class="arch-block arch-block-small">
+            <div class="arch-label">Executor</div>
+            <div class="arch-desc">Claude API<br>+ GitHub API</div>
+          </div>
+        </div>
+        <div class="arch-arrow">&rarr;</div>
+        <div class="arch-block">
+          <div class="arch-label">输出</div>
+          <div class="arch-desc">修复 PR<br>+ 周报 + 仪表盘</div>
+        </div>
+      </div>
+      <p class="arch-note">三个 Agent 都调 Claude API，用的是同一套 system prompt 模板但挂不同的 tool 和 context。向量库用的 Chroma，轻量够用。</p>
+    </div>
+  </section>
+
+  <section id="data" class="section section-alt">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>跑起来以后的数据</h2>
+        <p>我们后端团队 14 人 + 前端 6 人，共 20 人，以下数据来自近 4 个月</p>
+      </div>
+      <div class="data-cards">
+        <div class="data-card">
+          <div class="data-num">47min &rarr; 6min</div>
+          <div class="data-title">MTTR</div>
+          <p>CI 故障平均修复时间从 47 分钟降到 6 分钟。半夜的故障以前要等人醒了才能修，现在 Agent 自己搞定大部分。</p>
+        </div>
+        <div class="data-card">
+          <div class="data-num">~300 万/天</div>
+          <div class="data-title">Token 消耗</div>
+          <p>Diagnostician 占 50%（日志长，推理消耗大），Planer 占 25%，Executor 占 25%。一个月 API 费用大概 $400 多，比让人 on-call 便宜。</p>
+        </div>
+        <div class="data-card">
+          <div class="data-num">87%</div>
+          <div class="data-title">自动修复率</div>
+          <p>处理过的 CI 故障里，87% 完全不需要人介入。剩下的 13% 主要是密钥过期、第三方服务挂了这类 Agent 确实改不了的。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <div class="section-inner">
+      <h2>代码是公开的，拿去用</h2>
+      <p>整套东西我们在生产环境跑了 4 个月，踩过的坑都写在 README 里了。如果你也在折腾 CI/CD，希望能帮你省点时间。</p>
+      <div class="cta-buttons">
+        <a href="https://github.com" class="btn-primary" target="_blank" rel="noopener">GitHub 上见</a>
+        <a href="#" class="btn-secondary">部署文档</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>PipeFlow &mdash; 2026. Built with Claude API, GitHub Actions, and a lot of trial and error.</p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
